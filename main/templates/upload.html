@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}PDF Yukle | Yuzme Canli{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <h1 class="text-3xl font-bold mb-6">PDF Yukle</h1>
+
+    {% if messages %}
+    <div class="mb-6 flex flex-col gap-2">
+        {% for message in messages %}
+        <div class="alert {% if message.tags == 'success' %}alert-success{% else %}alert-error{% endif %} shadow-sm">
+            <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="grid gap-6 md:grid-cols-2">
+
+        <!-- Results Upload -->
+        <div class="card bg-base-100 border border-base-200 shadow-sm">
+            <div class="card-body gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#ff7a59;">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                    </div>
+                    <h2 class="card-title">Sonuclar</h2>
+                </div>
+                <p class="text-sm opacity-70">PDF'i <code>media/results/</code> klasorune yukle ve sonuclari otomatik guncelle.</p>
+                <form method="post" enctype="multipart/form-data" class="flex flex-col gap-3">
+                    {% csrf_token %}
+                    <input type="hidden" name="upload_type" value="results">
+                    <input
+                        type="file"
+                        name="pdf_file"
+                        accept=".pdf,application/pdf"
+                        required
+                        class="file-input file-input-bordered w-full"
+                    >
+                    <div class="flex flex-col gap-1">
+                        <label class="text-xs opacity-60">Etkinlik (bos birakılırsa PDF'den otomatik tespit edilir)</label>
+                        <select name="event_id" class="select select-bordered select-sm w-full">
+                            <option value="">— Otomatik tespit —</option>
+                            {% for ev in events %}
+                            <option value="{{ ev.id }}">{{ ev.date }} | {{ ev.title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn w-full text-white" style="background:#ff7a59;border-color:#ff7a59;">
+                        Sonuc Yukle &amp; Isle
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Startlists Upload -->
+        <div class="card bg-base-100 border border-base-200 shadow-sm">
+            <div class="card-body gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#b6e5df;">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" style="color:#182028;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h10M4 18h6" />
+                        </svg>
+                    </div>
+                    <h2 class="card-title">Startlisteler</h2>
+                </div>
+                <p class="text-sm opacity-70">PDF'i <code>media/startlists/</code> klasorune yukle.</p>
+                <form method="post" enctype="multipart/form-data" class="flex flex-col gap-3">
+                    {% csrf_token %}
+                    <input type="hidden" name="upload_type" value="startlists">
+                    <input
+                        type="file"
+                        name="pdf_file"
+                        accept=".pdf,application/pdf"
+                        required
+                        class="file-input file-input-bordered w-full"
+                    >
+                    <button type="submit" class="btn w-full" style="background:#b6e5df;border-color:#b6e5df;color:#182028;">
+                        Startlist Yukle
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Islem Sonucu | Yuzme Canli{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+
+    <div class="flex items-center gap-3 mb-6">
+        <a href="{% url 'upload_pdfs' %}" class="btn btn-sm btn-ghost">&#8592; Geri</a>
+        <h1 class="text-2xl font-bold">OCR Islem Sonucu</h1>
+    </div>
+
+    <!-- File name -->
+    <div class="mb-4 text-sm opacity-60 mono">{{ filename }}</div>
+
+    <!-- Summary cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+        <div class="card bg-base-100 border border-base-200 shadow-sm">
+            <div class="card-body p-4 items-center text-center">
+                <span class="text-3xl font-bold mono">{{ summary.pages_processed }}</span>
+                <span class="text-xs opacity-60">Sayfa</span>
+            </div>
+        </div>
+        <div class="card bg-base-100 border border-base-200 shadow-sm">
+            <div class="card-body p-4 items-center text-center">
+                <span class="text-3xl font-bold mono">{{ summary.records_parsed }}</span>
+                <span class="text-xs opacity-60">Bulunan Kayit</span>
+            </div>
+        </div>
+        <div class="card border shadow-sm {% if summary.records_updated > 0 %}bg-success/10 border-success/40{% else %}bg-base-100 border-base-200{% endif %}">
+            <div class="card-body p-4 items-center text-center">
+                <span class="text-3xl font-bold mono {% if summary.records_updated > 0 %}text-success{% endif %}">{{ summary.records_updated }}</span>
+                <span class="text-xs opacity-60">Guncellenen</span>
+            </div>
+        </div>
+        <div class="card border shadow-sm {% if summary.records_not_found > 0 %}bg-warning/10 border-warning/40{% else %}bg-base-100 border-base-200{% endif %}">
+            <div class="card-body p-4 items-center text-center">
+                <span class="text-3xl font-bold mono {% if summary.records_not_found > 0 %}text-warning{% endif %}">{{ summary.records_not_found }}</span>
+                <span class="text-xs opacity-60">Eslesmeyen</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Event match -->
+    {% if summary.event_found %}
+    <div class="alert alert-success mb-4 shadow-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+        <span>Etkinlik eslesmesi: <strong>{{ summary.event_title }}</strong></span>
+    </div>
+    {% endif %}
+
+    <!-- Errors -->
+    {% if summary.errors %}
+    <div class="flex flex-col gap-2 mb-4">
+        {% for err in summary.errors %}
+        <div class="alert alert-error shadow-sm text-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+            </svg>
+            <span>{{ err }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if summary.unmatched_results %}
+    <div class="card bg-base-100 border border-base-200 shadow-sm mb-5">
+        <div class="card-body">
+            <h2 class="card-title text-lg">Eslesmeyen Sonuclar ({{ summary.unmatched_results|length }})</h2>
+            <div class="overflow-x-auto rounded-xl border border-base-200">
+                <table class="table table-sm sm:table-md">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Yuzucu</th>
+                            <th>Kulup</th>
+                            <th>Sonuc</th>
+                            <th>Sira</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in summary.unmatched_results %}
+                        <tr>
+                            <td class="mono">{{ forloop.counter }}</td>
+                            <td>{{ item.swimmer_name|default:"-" }}</td>
+                            <td>{{ item.club|default:"-" }}</td>
+                            <td class="mono">{{ item.result|default:"-" }}</td>
+                            <td class="mono">{% if item.rank %}{{ item.rank }}{% else %}-{% endif %}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="flex gap-3 flex-wrap">
+        <a href="{% url 'upload_pdfs' %}" class="btn" style="background:#ff7a59;border-color:#ff7a59;color:#fff;">
+            Baska PDF Yukle
+        </a>
+        {% if summary.event_found %}
+        <a href="{% url 'event_list' %}" class="btn btn-outline">Yarislar</a>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}{{ event.title }} | Yuzme Canli{% endblock %}
+
+{% block content %}
+<section class="mb-6">
+    <div class="breadcrumbs text-sm mb-2">
+        <ul>
+            <li><a href="/">Ana Sayfa</a></li>
+            <li><a href="/events/">Etkinlikler</a></li>
+            <li>{{ event.id }}</li>
+        </ul>
+    </div>
+
+    <div class="card bg-base-100 border border-base-200 shadow-sm">
+        <div class="card-body">
+            <h1 class="card-title text-2xl md:text-3xl">{{ event.title }}</h1>
+            <div class="flex flex-wrap gap-2 text-sm">
+                <span class="badge badge-outline">{{ event.date }}</span>
+                <span class="badge" style="background:#b6e5df;color:#182028;border:none;">{{ event.location }}</span>
+                <span class="badge badge-ghost">{{ result_count }} satir</span>
+                <span class="badge badge-ghost">{{ non_empty_result_count }} Sonuc</span>
+                <span class="badge badge-outline">{{ group_count }} kategori</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="overflow-x-auto rounded-2xl border border-base-200 bg-base-100 shadow-sm">
+    <table class="table table-zebra table-sm sm:table-md">
+        <thead>
+            <tr>
+                <th>Etkinlik Sırası</th>
+                <th>Cinsiyet</th>
+                <th>Stil</th>
+                <th>Mesafe</th>
+                <th>Seri</th>
+                <th>Sporcu Sayisi</th>
+                <th>Sonuc</th>
+                
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for group in distinct_groups %}
+            <tr>
+                <td>{{ group.event_order }}</td>
+                <td>{{ group.gender }}</td>
+                <td>{{ group.swimming_style }}</td>
+                <td>{{ group.distance }}m</td>
+                <td>{{ group.max_seri_no }}</td>
+                <td>{{ group.result_count }}</td>
+                <td>{{ group.non_empty_result_count }}</td>
+                
+
+                <td>
+                    <a
+                        href="{% url 'event_selected_results' event.id %}?style={{ group.swimming_style|urlencode }}&gender={{ group.gender|urlencode }}&distance={{ group.distance }}"
+                        class="btn btn-xs btn-outline"
+                    >Sonuclari Ac</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" class="opacity-70">Bu etkinlik icin sonuc bulunamadi.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

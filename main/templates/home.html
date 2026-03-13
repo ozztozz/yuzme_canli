@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Ana Sayfa | Yuzme Canli{% endblock %}
+
+{% block content %}
+<section class="grid gap-6 md:grid-cols-3 mb-8">
+    <div class="card bg-base-100 border border-base-200 shadow-sm md:col-span-2">
+        <div class="card-body">
+                   <h1 class="card-title text-3xl md:text-4xl">Yuzme Sonuclari</h1>
+            <p class="opacity-80">
+                Musabaka verilerini tek yerden izle.
+            </p>
+            <div class="mt-2">
+                <a href="/events/" class="btn" style="background:#ff7a59;border-color:#ff7a59;color:#fff;">Yaris Listesini Ac</a>
+            </div>
+        </div>
+    </div>
+
+
+</section>
+
+<section>
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
+        <h2 class="text-xl font-semibold">Son Eklenen Yarislar</h2>
+        <a href="/events/" class="btn btn-sm btn-outline">Tumunu Gor</a>
+    </div>
+
+    <div class="overflow-x-auto rounded-2xl border border-base-200 bg-base-100">
+        <table class="table table-sm sm:table-md">
+            <thead>
+                <tr>
+                    <th>Baslik</th>
+                    <th>Tarih</th>
+                    <th>Yer</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for event in latest_events %}
+                <tr>
+                    <td>{{ event.title }}</td>
+                    <td>{{ event.date }}</td>
+                    <td>{{ event.location }}</td>
+                    <td><a class="link link-hover" href="/events/{{ event.id }}/">detay</a></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="opacity-70">Henuz etkinlik yok. Once parser tarafindan yukleyin.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
